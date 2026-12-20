@@ -2,628 +2,337 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Книжные новинки — виртуальная выставка | Центральная городская библиотека</title>
-<meta name="description" content="Виртуальная книжная выставка новинок Центральной городской библиотеки: детективы, манга-классика, поэзия, путеводители, книги для садоводов, психология, комиксы и другое.">
-<style>
-/* ============ БАЗА / ПЕРЕМЕННЫЕ ============ */
-:root{
-  --paper:#f4efe4;
-  --card:#fffdf6;
-  --ink:#22252a;
-  --muted:#6b6f76;
-  --line:#e4dccb;
-  --green:#14332a;
-  --green-2:#1d4a3b;
-  --gold:#d9b45a;
-  --serif:Georgia,'Times New Roman',serif;
-  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
-  --radius:16px;
-  --shadow:0 10px 30px rgba(20,30,25,.12);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55}
-img{max-width:100%}
-button{font:inherit;cursor:pointer}
-
-/* ============ ШАПКА (ХЕРОЙ) ============ */
-.hero{position:relative;color:#f7f3e6;background:
-  radial-gradient(900px 380px at 85% -10%, rgba(217,180,90,.25), transparent 60%),
-  radial-gradient(700px 320px at 5% 110%, rgba(76,201,160,.15), transparent 60%),
-  linear-gradient(160deg,var(--green) 0%,var(--green-2) 70%,#0d221c 100%);
-  overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
-  background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 58px)}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.hero-inner{max-width:1180px;margin:0 auto;padding:56px 24px 44px;position:relative}
-.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--gold);margin-bottom:14px}
-.hero h1{font-family:var(--serif);font-size:clamp(30px,5vw,54px);line-height:1.12;margin-bottom:14px}
-.hero h1 em{font-style:normal;color:var(--gold)}
-.hero .sub{max-width:640px;color:#cfe0d6;font-size:17px;margin-bottom:26px}
-.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-.stat{background:rgba(255,255,255,.08);border:1px solid rgba(217,180,90,.35);
-  border-radius:999px;padding:8px 16px;font-size:14px}
-.stat b{color:var(--gold);font-family:var(--serif);font-size:17px}
-.search-wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.search{display:flex;align-items:center;background:#fff;border-radius:999px;padding:4px 6px 4px 18px;
-  min-width:300px;flex:1;max-width:480px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.search input{border:0;outline:0;flex:1;padding:10px 8px;font-size:15px;background:transparent;color:var(--ink)}
-.search button{border:0;background:var(--gold);color:var(--green);border-radius:999px;
-  padding:10px 18px;font-weight:700}
-.search-hint{font-size:13px;color:#9fb8ab}
-.no-results{display:none;max-width:1180px;margin:0 auto;padding:40px 24px;text-align:center;color:var(--muted)}
-
-/* ============ НАВИГАЦИЯ ПО РАЗДЕЛАМ ============ */
-nav.topbar{position:sticky;top:0;z-index:50;background:rgba(244,239,228,.92);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;overflow-x:auto;
-  scrollbar-width:none}
-.nav-inner::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;
-  padding:7px 14px;font-size:13.5px;color:var(--ink);text-decoration:none;transition:.2s}
-.chip:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
-
-/* ============ РАЗДЕЛЫ ВЫСТАВКИ ============ */
-main{max-width:1180px;margin:0 auto;padding:8px 24px 60px}
-section.shelf{padding:44px 0 10px}
-.sec-head{border-top:3px solid var(--sec-accent,#c9a55a);padding-top:18px}
-.sec-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
-.sec-num{font-family:var(--serif);color:var(--sec-accent);font-size:15px;letter-spacing:.12em}
-.sec-title{font-family:var(--serif);font-size:clamp(22px,3.4vw,34px)}
-.sec-count{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
-.sec-lead{margin:12px 0 26px;max-width:840px;color:#4a4f57;font-size:15.5px}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:26px}
-
-/* ============ КАРТОЧКА + ОБЛОЖКА ============ */
-.book-card{display:flex;flex-direction:column;align-items:stretch;background:transparent;border:0;padding:0}
-.cover{position:relative;aspect-ratio:2/3;border-radius:4px 12px 12px 4px;overflow:hidden;
-  background:linear-gradient(150deg,var(--b1),var(--b2));color:var(--ink,#f5f2e8);
-  font-family:var(--serif);box-shadow:6px 10px 24px rgba(15,20,15,.35);
-  transition:transform .35s ease, box-shadow .35s ease;
-  display:flex;flex-direction:column;padding:16px 14px 14px 22px;text-align:center}
-.cover::before{ /* корешок */
-  content:"";position:absolute;left:0;top:0;bottom:0;width:12px;
-  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.08) 70%,rgba(255,255,255,.12));
-  border-right:1px solid rgba(255,255,255,.15)}
-.cover::after{ /* фактура бумаги */
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
-  background-image:radial-gradient(rgba(255,255,255,.7) .5px, transparent .5px);
-  background-size:5px 5px}
-.book-card:hover .cover{transform:perspective(700px) rotateY(-9deg) translateY(-6px);
-  box-shadow:16px 18px 34px rgba(15,20,15,.4)}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
-.cover .motif{position:absolute;right:-8px;top:44%;transform:translateY(-50%);width:62%;
-  opacity:.14;color:var(--accent);pointer-events:none}
-.c-author{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;
-  position:relative;z-index:2}
-.c-title{font-size:clamp(17px,1.45vw,20px);line-height:1.22;margin-top:12px;flex:1;
-  display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
-.c-title .c-genre{font-size:11.5px;font-style:italic;font-weight:400;opacity:.8;margin-top:8px}
-.c-rule{width:44px;height:2px;background:var(--accent);margin:10px auto}
-.c-series{font-size:10.5px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;
-  padding:3px 10px;display:inline-block;margin:0 auto 10px;max-width:100%;position:relative;z-index:2}
-.c-bottom{display:flex;justify-content:space-between;font-size:10.5px;opacity:.85;
-  letter-spacing:.06em;position:relative;z-index:2;font-family:var(--sans)}
-.age{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;z-index:4;
-  background:#fff;color:#222;font:700 10px/26px var(--sans);text-align:center;
-  box-shadow:0 2px 6px rgba(0,0,0,.3)}
-
-.card-info{padding:12px 4px 4px;flex:1;display:flex;flex-direction:column;gap:4px}
-.ci-author{font-size:13px;color:var(--muted);font-weight:600}
-.ci-title{font-family:var(--serif);font-size:15.5px;line-height:1.3}
-.ci-meta{font-size:12.5px;color:var(--muted)}
-.card-info .more{margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:999px;
-  padding:6px 12px;font-size:12.5px;color:var(--green);font-weight:700;align-self:flex-start;transition:.2s}
-.book-card:hover .more{border-color:var(--green)}
-.hidden{display:none!important}
-
-/* ============ МОДАЛЬНОЕ ОКНО КНИГИ ============ */
-.overlay{position:fixed;inset:0;background:rgba(12,18,14,.72);display:none;align-items:center;
-  justify-content:center;padding:20px;z-index:100;backdrop-filter:blur(3px)}
-.overlay.open{display:flex}
-.modal{background:var(--card);border-radius:var(--radius);max-width:760px;width:100%;
-  padding:26px;display:grid;grid-template-columns:210px 1fr;gap:24px;position:relative;
-  box-shadow:var(--shadow);animation:pop .25s ease}
-@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
-.modal .cover{cursor:default}
-.modal .cover:hover{transform:none}
-.m-close{position:absolute;top:12px;right:12px;border:0;background:var(--green);color:#fff;
-  width:34px;height:34px;border-radius:50%;font-size:16px}
-.m-title{font-family:var(--serif);font-size:22px;margin-bottom:4px}
-.m-author{color:var(--muted);font-size:14px;margin-bottom:14px}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.badge{font-size:12px;border-radius:999px;padding:4px 12px;border:1px solid var(--line);background:#fff}
-.badge.gold{background:#f7ecd4;border-color:#e2cf9a}
-.badge.green{background:#e4efe8;border-color:#c4dbc9;color:#276046}
-.record{background:#f3eddd;border-left:4px solid var(--gold);padding:14px 16px;border-radius:0 10px 10px 0;
-  font-size:14px;color:#3d3f44}
-.record h3{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
-
-/* ============ ПОДВАЛ ============ */
-footer{background:var(--green);color:#bcd0c5;text-align:center;padding:34px 20px;font-size:14px}
-footer b{color:var(--gold);font-family:var(--serif)}
-#toTop{position:fixed;right:18px;bottom:18px;border:0;background:var(--gold);color:var(--green);
-  width:46px;height:46px;border-radius:50%;font-size:20px;box-shadow:var(--shadow);display:none;z-index:60}
-#toTop.show{display:block}
-
-/* ============ АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-.reveal.vis{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-
-@media (max-width:640px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-  .modal{grid-template-columns:1fr;max-height:88vh;overflow:auto}
-  .modal .cover{width:180px;margin:0 auto}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальная книжная выставка | Центральная городская библиотека</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header class="header">
+        <div class="container">
+            <h1 class="header-title">📚 Новинки книг</h1>
+            <p class="header-subtitle">Центральная городская библиотека</p>
+            <p class="header-date">Декабрь 2026</p>
+        </div>
+    </header>
 
-<!-- ШАПКА -->
-<header class="hero">
-  <div class="hero-inner">
-    <p class="kicker">Центральная городская библиотека · виртуальная книжная выставка</p>
-    <h1>Книжные <em>новинки</em> — <br>январь–декабрь 2026</h1>
-    <p class="sub">Приглашаем ознакомиться с новыми поступлениями фондов библиотеки.
-       Выберите тематическую подборку, наведите курсор на обложку и откройте полное библиографическое описание книги.</p>
-    <div class="stats">
-      <span class="stat"><b id="cntS">12</b> разделов</span>
-      <span class="stat"><b id="cntB">71</b> книга</span>
-      <span class="stat"><b>16</b> издательств</span>
-      <span class="stat">📅 2020–2026 гг.</span>
-    </div>
-    <div class="search-wrap">
-      <div class="search">
-        <input id="q" type="search" placeholder="Поиск по выставке: автор, название, серия…" aria-label="Поиск по книгам">
-        <button onclick="doSearch()">Найти</button>
-      </div>
-      <span class="search-hint">Найдено: <b id="found">71</b></span>
-    </div>
-  </div>
-</header>
+    <nav class="navigation">
+        <div class="container">
+            <ul class="nav-list">
+                <li><a href="#detective" class="nav-link">Детектив</a></li>
+                <li><a href="#manga" class="nav-link">Классика в манге</a></li>
+                <li><a href="#poetry" class="nav-link">Поэзия</a></li>
+                <li><a href="#alyushina" class="nav-link">Т. Алюшина</a></li>
+                <li><a href="#travel" class="nav-link">Путешествия</a></li>
+                <li><a href="#garden" class="nav-link">Сад и огород</a></li>
+                <li><a href="#kuznetsk" class="nav-link">Кузнецкий край</a></li>
+                <li><a href="#psychology" class="nav-link">Психология</a></li>
+                <li><a href="#comics" class="nav-link">Комиксы</a></li>
+                <li><a href="#language" class="nav-link">Русский язык</a></li>
+                <li><a href="#cooking" class="nav-link">Кулинария</a></li>
+                <li><a href="#biography" class="nav-link">Биографии</a></li>
+            </ul>
+        </div>
+    </nav>
 
-<!-- НАВИГАЦИЯ -->
-<nav class="topbar"><div class="nav-inner" id="nav"></div></nav>
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Детектив -->
+            <section id="detective" class="book-section">
+                <div class="section-header">
+                    <h2 class="section-title">🔍 Его величество детектив</h2>
+                    <p class="section-description">
+                        Перед вами подборка художественных произведений в жанре современного детектива. 
+                        Представлены лучшие классические детективы с увлекательными сюжетами и интригой. 
+                        Опасно. Красиво. Непредсказуемо.
+                    </p>
+                </div>
+                <div class="books-grid">
+                    <div class="book-card">
+                        <div class="book-number">1</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Грандиозная игра</h3>
+                            <p class="book-author">Барнс, Д. Л.</p>
+                            <p class="book-details">Пер. с англ. А. Самариной. – Москва : Like book : Эксмо, 2025. – 380 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">2</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Кроваво-красные бисквиты</h3>
+                            <p class="book-author">Брусилов, Л.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 448 с. – (Губернский детективъ). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">3</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Хозяин мрачного замка</h3>
+                            <p class="book-author">Велес, А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 349 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">4</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Тайный архив Корсакова : оккультный детектив</h3>
+                            <p class="book-author">Евдокимов, И. А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 347 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">5</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Черный кофе</h3>
+                            <p class="book-author">Кристи, А.</p>
+                            <p class="book-details">Пер. с англ. А. С. Петухова. – Москва : Эксмо, 2022. – 224 с. – (Агата Кристи. Первая леди детектива). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">6</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Эволюция убийства</h3>
+                            <p class="book-author">Норман, А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 284 с. – (Чудовище. Триллеры о серийных убийцах). – 16+.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-<main id="exhibition"><!-- разделы создаёт app.js --></main>
-<p class="no-results" id="empty">😔 По вашему запросу ничего не найдено. Попробуйте другое слово.</p>
+            <!-- Классика в манге -->
+            <section id="manga" class="book-section">
+                <div class="section-header">
+                    <h2 class="section-title">🎨 Вечная классика в стиле манги</h2>
+                    <p class="section-description">
+                        Книжная серия «Вечная классика в стиле манги» знакомит современную аудиторию 
+                        (в первую очередь детей и подростков) с классикой мировой литературы через призму манги: 
+                        тексты адаптированы, а иллюстрации выполнены в эстетике японских комиксов. 
+                        Эти книги становятся любимыми, дарят эмоции и помогают познавать мир.
+                    </p>
+                </div>
+                <div class="books-grid">
+                    <div class="book-card">
+                        <div class="book-number">1</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Мёртвые души : поэма</h3>
+                            <p class="book-author">Гоголь, Н. В.</p>
+                            <p class="book-details">Худ. Е. Белоусова. – Москва : Махаон : Азбука-Аттикус, 2024. – 317 с. – (Вечная классика в стиле манги). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">2</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Герой нашего времени : роман</h3>
+                            <p class="book-author">Лермонтов, М. Ю.</p>
+                            <p class="book-details">Вступ. ст. и комм. Т. Шипиловой. – Москва : Махаон : [Азбука-Аттикус], 2024. – 224 с. – (Вечная классика в стиле манги). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">3</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Гроза : пьесы</h3>
+                            <p class="book-author">Островский, А. Н.</p>
+                            <p class="book-details">Ил. Е. Белоусовой. – Москва : Махаон : [Азбука-Аттикус], [2024]. – 336 с. – (Вечная классика в стиле манги). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">4</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Евгений Онегин : роман в стихах</h3>
+                            <p class="book-author">Пушкин, А. С.</p>
+                            <p class="book-details">Иллюстрации Елены Белоусовой. – Москва : Махаон : Азбука-Аттикус, 2024. – 240 с. – (Вечная классика в стиле манги). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">5</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Отцы и дети : роман</h3>
+                            <p class="book-author">Тургенев, И. С.</p>
+                            <p class="book-details">Вступ.ст. и коммент. Р. Найденовой. – Москва : Махаон : [Азбука-Аттикус], [2024]. – 272 с. – (Вечная классика в стиле манги). – 12+.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-<!-- МОДАЛЬНОЕ ОКНО -->
-<div class="overlay" id="ov" role="dialog" aria-modal="true">
-  <div class="modal" id="modal"></div>
-</div>
+            <!-- Поэзия -->
+            <section id="poetry" class="book-section">
+                <div class="section-header">
+                    <h2 class="section-title">✨ Золотая коллекция поэзии</h2>
+                    <p class="section-description">
+                        «Золотая коллекция поэзии» — чудесная поэтическая серия, которая включает сборники поэтов разных эпох. 
+                        В книгах этой серии каждый сможет отыскать поэтические произведения по душе. 
+                        В неё вошли голоса, звучавшие в разные столетия: от классиков XIX века до знаковых авторов XX столетия. 
+                        Здесь соседствуют пушкинская ясность и цветаевская страсть, есенинская напевность и сдержанная мудрость поэтов-шестидесятников.
+                    </p>
+                </div>
+                <div class="books-grid">
+                    <div class="book-card">
+                        <div class="book-number">1</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Лирика Серебряного века</h3>
+                            <p class="book-author">Ответственный редактор Н. Розман</p>
+                            <p class="book-details">Москва : Эксмо, 2021. – 317 с. – (Золотая коллекция поэзии) (Народная поэзия). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">2</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Поэзия Золотого века</h3>
+                            <p class="book-details">Москва : Эксмо, 2023. – 348 с. – (Золотая коллекция поэзии). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">3</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Русские поэты о природе</h3>
+                            <p class="book-details">Москва : Эксмо, 2024. – 381 с. – (Золотая коллекция поэзии). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">4</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Снежные стихи</h3>
+                            <p class="book-details">Москва : Эксмо, 2025. – 284 с. – (Золотая коллекция поэзии). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">5</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Стихотворения о любви</h3>
+                            <p class="book-details">Москва : Эксмо, 2024. – 413 с. – (Золотая коллекция поэзии). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">6</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Хокку</h3>
+                            <p class="book-details">Коммент, предисл., пер. с яп. В. Н. Марковой. – Москва : Эксмо, 2024. – 317 с. – (Золотая коллекция поэзии). – 12+.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-<footer>
-  <b>Центральная городская библиотека</b><br>
-  Виртуальная книжная выставка «Книжные новинки» · приходите за книгами в библиотеку! 📚
-</footer>
-<button id="toTop" title="Наверх">↑</button>
+            <!-- Татьяна Алюшина -->
+            <section id="alyushina" class="book-section">
+                <div class="section-header">
+                    <h2 class="section-title">💕 В мире книг Татьяны Алюшиной</h2>
+                    <p class="section-description">
+                        Татьяна Александровна Алюшина — известная российская писательница, автор многочисленных любовных романов, 
+                        авантюрных детективов, в том числе с элементами мистики. Для творчества писательницы характерны драматичные ситуации, 
+                        динамичное развитие сюжета и яркие образы. Критики отмечают прекрасный русский язык, глубину сюжета и эрудированность автора. 
+                        Предлагаем ознакомиться с новыми романами Татьяны Алюшиной — вдохновляющими историями о настоящей любви.
+                    </p>
+                </div>
+                <div class="books-grid">
+                    <div class="book-card">
+                        <div class="book-number">1</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Два шага до любви : роман</h3>
+                            <p class="book-author">Алюшина, Т. А.</p>
+                            <p class="book-details">Москва : Эксмо, 2025. – 317 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">2</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Двое на краю света : роман</h3>
+                            <p class="book-author">Алюшина, Т. А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 348 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">3</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Моя нечаянная радость : роман</h3>
+                            <p class="book-author">Алюшина, Т.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 348 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">4</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Невероятная очевидность чуда : роман</h3>
+                            <p class="book-author">Алюшина, Т. А.</p>
+                            <p class="book-details">Москва : ЭКСМО, 2025. – 350 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">5</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Новые райские кущи : роман</h3>
+                            <p class="book-author">Алюшина, Т. А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 347 с. – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">6</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Свидание вслепую : роман</h3>
+                            <p class="book-author">Алюшина, Т. А.</p>
+                            <p class="book-details">Москва : Эксмо, 2024. – 349 с. – 16+.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-<script>
-/* ================================================================
-   ДАННЫЕ ВЫСТАВКИ.
-   Поле img (необязательное) — путь к фото настоящей обложки,
-   например: img:'covers/barnes.jpg'. Если img задан — показывается фото,
-   иначе — стильная векторная обложка, нарисованная CSS.
-   ================================================================ */
-const SECTIONS=[
-{
- id:'detective', num:'I', title:'Его величество детектив', emoji:'🕵️',
- accent:'#d64545', motif:'lens',
- lead:'Перед вами подборка художественных произведений в жанре современного детектива. Представлены лучшие классические детективы с увлекательными сюжетами и интригой. Опасно. Красиво. Непредсказуемо.',
- books:[
- {a:'Барнс Д. Л.', ca:'Д. Л. Барнс', t:'Грандиозная игра', s:'роман', pub:'Эксмо', city:'Москва', y:2025, p:380, ser:null, age:'16+',
-  rec:'Барнс, Д. Л. Грандиозная игра / Дженнифер Линн Барнс ; пер. с англ. А. Самариной. – Москва : Like book : Эксмо, 2025. – 380 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#1c2a4a',b2:'#0c1322',ac:'#e0b15a'}},
- {a:'Брусилов Л.', ca:'Лев Брусилов', t:'Кроваво-красные бисквиты', s:'', pub:'Эксмо', city:'Москва', y:2024, p:448, ser:'Губернский детективъ', age:'16+',
-  rec:'Брусилов, Л. Кроваво-красные бисквиты / Лев Брусилов. – Москва : Эксмо, 2024. – 448 с. – (Губернский детективъ). – 16+. – Текст : непосредственный.',
-  c:{b1:'#4a1220',b2:'#180609',ac:'#f2c14e'}},
- {a:'Велес А.', ca:'Анна Велес', t:'Хозяин мрачного замка', s:'роман', pub:'Эксмо', city:'Москва', y:2024, p:349, ser:null, age:'16+',
-  rec:'Велес, А. Хозяин мрачного замка : [роман] / Анна Велес. – Москва : Эксмо, 2024. – 349 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#23263a',b2:'#0a0c15',ac:'#7fa7c9'}},
- {a:'Евдокимов И. А.', ca:'И. А. Евдокимов', t:'Тайный архив Корсакова', s:'оккультный детектив', pub:'Эксмо', city:'Москва', y:2024, p:347, ser:null, age:'16+',
-  rec:'Евдокимов, И. А. Тайный архив Корсакова : оккультный детектив / Игорь Алексеевич Евдокимов. – Москва : Эксмо, 2024. – 347 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#2b1d3f',b2:'#120a1e',ac:'#b98cff'}},
- {a:'Кристи А.', ca:'Агата Кристи', t:'Чёрный кофе', s:'роман', pub:'Эксмо', city:'Москва', y:2022, p:224, ser:'Агата Кристи. Первая леди детектива', age:'16+',
-  rec:'Кристи, А. Черный кофе : роман / Агата Кристи ; [пер. с англ. А. С. Петухова]. – Москва : Эксмо, 2022. – 224 с. – (Агата Кристи. Первая леди детектива). – 16+. – Текст : непосредственный.',
-  c:{b1:'#241a12',b2:'#0e0905',ac:'#c98a4b'}},
- {a:'Норман А.', ca:'Алекс Норман', t:'Эволюция убийства', s:'триллер', pub:'Эксмо', city:'Москва', y:2024, p:284, ser:'Чудовище. Триллеры о серийных убийцах', age:'16+',
-  rec:'Норман, А. Эволюция убийства / Алекс Норман. – Москва : Эксмо, 2024. – 284 с. – (Чудовище. Триллеры о серийных убийцах). – 16+. – Текст : непосредственный.',
-  c:{b1:'#3a0d12',b2:'#150407',ac:'#ff6b57'}}
-]},
-{
- id:'manga', num:'II', title:'Вечная классика в стиле манги', emoji:'🌀',
- accent:'#4cc9f0', motif:'burst',
- lead:'Книжная серия «Вечная классика в стиле манги» знакомит современную аудиторию (в первую очередь детей и подростков) с классикой мировой литературы через призму манги: тексты адаптированы, а иллюстрации выполнены в эстетике японских комиксов. Эти книги становятся любимыми, дарят эмоции и помогают познавать мир.',
- books:[
- {a:'Гоголь Н. В.', ca:'Н. В. Гоголь', t:'Мёртвые души', s:'поэма', pub:'Махаон · Азбука-Аттикус', city:'Москва', y:2024, p:317, ser:'Вечная классика в стиле манги', age:'12+',
-  rec:'Гоголь, Н. В. Мёртвые души : поэма / Николай Васильевич Гоголь ; [вступ. ст. С. Васильева] ; [худ. Е. Белоусова]. – Москва : Махаон : Азбука-Аттикус, 2024. – 317 с. – (Вечная классика в стиле манги). – 12+. – Текст : непосредственный.',
-  c:{b1:'#12233f',b2:'#081120',ac:'#ff4d4d'}},
- {a:'Лермонтов М. Ю.', ca:'М. Ю. Лермонтов', t:'Герой нашего времени', s:'роман · с комментариями для экзаменов', pub:'Махаон · Азбука-Аттикус', city:'Москва', y:2024, p:224, ser:'Вечная классика в стиле манги', age:'12+',
-  rec:'Лермонтов, М. Ю. Герой нашего времени : роман : с комментариями для подготовки к экзаменам / Михаил Юрьевич Лермонтов ; вступ. ст. и комм. Т. Шипиловой. – Москва : Махаон : [Азбука-Аттикус], 2024. – 224 с. – (Вечная классика в стиле манги). – 12+. – Текст : непосредственный.',
-  c:{b1:'#0f2e2b',b2:'#061716',ac:'#ffd166'}},
- {a:'Островский А. Н.', ca:'А. Н. Островский', t:'Гроза', s:'пьесы', pub:'Махаон · Азбука-Аттикус', city:'Москва', y:2024, p:336, ser:'Вечная классика в стиле манги', age:'12+',
-  rec:'Островский, А. Н. Гроза : пьесы / Александр Николаевич Островский ; [ил. Е. Белоусовой]. – Москва : Махаон : [Азбука-Аттикус], [2024]. – 336 с. – (Вечная классика в стиле манги). – 12+. – Текст : непосредственный.',
-  c:{b1:'#2a2a4a',b2:'#121226',ac:'#7cd0ff'}},
- {a:'Пушкин А. С.', ca:'А. С. Пушкин', t:'Евгений Онегин', s:'роман в стихах', pub:'Махаон · Азбука-Аттикус', city:'Москва', y:2024, p:240, ser:'Вечная классика в стиле манги', age:'12+',
-  rec:'Пушкин, А. С. Евгений Онегин : роман в стихах / Александр Сергеевич Пушкин ; иллюстрации Елены Белоусовой. – Москва : Махаон : Азбука-Аттикус, 2024. – 240 с. – (Вечная классика в стиле манги). – 12+. – Текст : непосредственный.',
-  c:{b1:'#123a5c',b2:'#082033',ac:'#ffffff'}},
- {a:'Тургенев И. С.', ca:'И. С. Тургенев', t:'Отцы и дети', s:'роман', pub:'Махаон · Азбука-Аттикус', city:'Москва', y:2024, p:272, ser:'Вечная классика в стиле манги', age:'12+',
-  rec:'Тургенев, И. С. Отцы и дети : роман / Иван Сергеевич Тургенев ; [вступ. ст. и коммент. Р. Найденовой] ; [худ. И. Климовицкая]. – Москва : Махаон : [Азбука-Аттикус], [2024]. – 272 с. – (Вечная классика в стиле манги). – 12+. – Текст : непосредственный.',
-  c:{b1:'#3c2a17',b2:'#1c120a',ac:'#9fd356'}}
-]},
-{
- id:'poetry', num:'III', title:'Золотая коллекция поэзии', emoji:'🪶',
- accent:'#e6b31e', motif:'quill',
- lead:'«Золотая коллекция поэзии» — чудесная поэтическая серия, которая включает сборники поэтов разных эпох. Здесь соседствуют пушкинская ясность и цветаевская страсть, есенинская напевность и сдержанная мудрость поэтов-шестидесятников — вечные темы: любовь, родина, поиск смысла, одиночество и надежда.',
- books:[
- {a:'', ca:'Сборник', t:'Лирика Серебряного века', s:'', pub:'Эксмо', city:'Москва', y:2021, p:317, ser:'Золотая коллекция поэзии · Народная поэзия', age:'16+',
-  rec:'Лирика Серебряного века / ответственный редактор Н. Розман. – Москва : Эксмо, 2021. – 317 с. – (Золотая коллекция поэзии) (Народная поэзия). – 16+. – Текст : непосредственный.',
-  c:{b1:'#2e2a3f',b2:'#141220',ac:'#cfd3ea'}},
- {a:'', ca:'Сборник', t:'Поэзия Золотого века', s:'', pub:'Эксмо', city:'Москва', y:2023, p:348, ser:'Золотая коллекция поэзии', age:'12+',
-  rec:'Поэзия Золотого века. – Москва : Эксмо, 2023. – 348 с. – (Золотая коллекция поэзии). – 12+. – Текст : непосредственный.',
-  c:{b1:'#4a3a12',b2:'#211904',ac:'#f5c542'}},
- {a:'', ca:'Сборник', t:'Русские поэты о природе', s:'', pub:'Эксмо', city:'Москва', y:2024, p:381, ser:'Золотая коллекция поэзии', age:'16+',
-  rec:'Русские поэты о природе. – Москва : Эксмо, 2024. – 381 с. – (Золотая коллекция поэзии). – 16+. – Текст : непосредственный.',
-  c:{b1:'#1e3a2a',b2:'#0b1c13',ac:'#a8d5a2'}},
- {a:'', ca:'Сборник', t:'Снежные стихи', s:'', pub:'Эксмо', city:'Москва', y:2025, p:284, ser:'Золотая коллекция поэзии', age:'16+',
-  rec:'Снежные стихи. – Москва : Эксмо, 2025. – 284 с. – (Золотая коллекция поэзии). – 16+. – Текст : непосредственный.',
-  c:{b1:'#274257',b2:'#101f2b',ac:'#e8f4ff'}},
- {a:'', ca:'Сборник', t:'Стихотворения о любви', s:'', pub:'Эксмо', city:'Москва', y:2024, p:413, ser:'Золотая коллекция поэзии', age:'16+',
-  rec:'Стихотворения о любви. – Москва : Эксмо, 2024. – 413 с. – (Золотая коллекция поэзии). – 16+. – Текст : непосредственный.',
-  c:{b1:'#5a1f2e',b2:'#2a0d15',ac:'#ffb3c1'}},
- {a:'', ca:'Сборник', t:'Хокку', s:'пер. с яп. В. Н. Марковой', pub:'Эксмо', city:'Москва', y:2024, p:317, ser:'Золотая коллекция поэзии', age:'12+',
-  rec:'Хокку / [коммент., предисл., пер. с яп. В. Н. Марковой]. – Москва : Эксмо, 2024. – 317 с. – (Золотая коллекция поэзии). – 12+. – Текст : непосредственный.',
-  c:{b1:'#23403d',b2:'#0e1f1d',ac:'#ffd9e8'}}
-]},
-{
- id:'alyushina', num:'IV', title:'В мире книг Татьяны Алюшиной', emoji:'💌',
- accent:'#e05c7e', motif:'heart',
- lead:'Татьяна Александровна Алюшина — известная российская писательница, автор любовных романов и авантюрных детективов, в том числе с элементами мистики. Предлагаем ознакомиться с новыми романами Татьяны Алюшиной — вдохновляющими историями о настоящей любви.',
- books:[
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Два шага до любви', s:'роман', pub:'Эксмо', city:'Москва', y:2025, p:317, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Два шага до любви : роман / Татьяна Александровна Алюшина. – Москва : Эксмо, 2025. – 317 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#f3d9c7',b2:'#e8bfa8',ac:'#b5425f',ink:'#4a2233'}},
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Двое на краю света', s:'роман', pub:'Эксмо', city:'Москва', y:2024, p:348, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Двое на краю света : роман / Татьяна Александровна Алюшина. – Москва : Эксмо, 2024. – 348 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#cfe0e8',b2:'#a9c4d4',ac:'#c0392b',ink:'#16405c'}},
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Моя нечаянная радость', s:'роман', pub:'Эксмо', city:'Москва', y:2024, p:348, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Моя нечаянная радость : [роман] / Татьяна Александровна Алюшина. – Москва : Эксмо, 2024. – 348 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#f6e3b0',b2:'#e8cd85',ac:'#d1495b',ink:'#5c3a12'}},
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Невероятная очевидность чуда', s:'роман', pub:'Эксмо', city:'Москва', y:2025, p:350, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Невероятная очевидность чуда : роман / Татьяна Александровна Алюшина. – Москва : Эксмо, 2025. – 350 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#e0d5f0',b2:'#c3b0e4',ac:'#7d3ce0',ink:'#3f2d63'}},
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Новые райские кущи', s:'роман', pub:'Эксмо', city:'Москва', y:2024, p:347, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Новые райские кущи : [роман] / Татьяна Александровна Алюшина. – Москва : Эксмо, 2024. – 347 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#d7ecd2',b2:'#b4d9ab',ac:'#2e8b57',ink:'#1f4a2e'}},
- {a:'Алюшина Т. А.', ca:'Татьяна Алюшина', t:'Свидание вслепую', s:'роман', pub:'Эксмо', city:'Москва', y:2024, p:349, ser:null, age:'16+', light:1,
-  rec:'Алюшина, Т. А. Свидание вслепую : [роман] / Татьяна Александровна Алюшина. – Москва : Эксмо, 2024. – 349 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#f2d3cf',b2:'#e0b0a8',ac:'#c0354a',ink:'#6e2b2b'}}
-]},
-{
- id:'travel', num:'V', title:'Открой Россию заново: путеводители, которые вдохновляют на путешествия!', emoji:'🧭',
- accent:'#2f9e8f', motif:'mountains',
- lead:'Россия — это бескрайние просторы, удивительные города и места, от которых захватывает дух. Эти издания — не просто путеводители: в них — атмосфера мест, живые истории и подсказки, которые помогут увидеть знакомые уголки страны по-новому. 📖✨🗺️',
- books:[
- {a:'Головина Т. П.', ca:'Татьяна Головина', t:'Крым. Самые красивые места', s:'', pub:'АСТ', city:'Москва', y:2023, p:159, ser:'Большой путеводитель по городам и времени', age:'16+',
-  rec:'Головина, Т. П. Крым. Самые красивые места / Татьяна Головина. – Москва : АСТ, [2023]. – 159 с. – (Большой путеводитель по городам и времени). – 16+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#14688c',b2:'#0a3a52',ac:'#ffd166'}},
- {a:'Зеленский Р. Д.', ca:'Р. Д. Зеленский', t:'Суздаль', s:'1000-летнее путешествие', pub:'АСТ', city:'Москва', y:2024, p:111, ser:'Большой путеводитель по городам и времени', age:'12+',
-  rec:'Зеленский, Р. Д. Суздаль : 1000-летнее путешествие / Роман Дмитриевич Зеленский. – Москва : АСТ, 2024. – 111 с. – (Большой путеводитель по городам и времени). – Текст. Изображение : непосредственные.',
-  c:{b1:'#1f4f73',b2:'#0d2539',ac:'#f4e04d'}},
- {a:'Якубова Н. И.', ca:'Н. И. Якубова', t:'Невероятный Петербург', s:'самые красивые места северной столицы и окрестностей', pub:'Эксмо · Бомбора', city:'Москва', y:2024, p:143, ser:'Подарочные издания. Туризм', age:'6+',
-  rec:'Невероятный Петербург. Самые красивые места северной столицы и окрестностей / [автор текста Н. И. Якубова]. – Москва : [Эксмо] : Бомбора, 2024. – 143 с. – (Подарочные издания. Туризм) (Путешествия по России). – 6+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#235b8f',b2:'#0f2b4a',ac:'#ffffff'}},
- {a:'Овчинникова Н.', ca:'Наталья Овчинникова', t:'Золотое кольцо России', s:'путешествие по городам и окрестностям', pub:'АСТ', city:'Москва', y:2023, p:159, ser:null, age:'12+',
-  rec:'Овчинникова, Н. Золотое кольцо России : путешествие по городам и окрестностям / Наталья Овчинникова. – Москва : АСТ, 2023. – 159 с. – 12+. – Текст : непосредственный.',
-  c:{b1:'#7a4a12',b2:'#3a2206',ac:'#ffcc66'}},
- {a:'', ca:'Справочник', t:'100 лучших мест России', s:'', pub:'АСТ', city:'Москва', y:2025, p:255, ser:'Большой путеводитель по городам и времени', age:'12+',
-  rec:'100 лучших мест России / [ред. О. В. Климова, Л. В. Ковальчук и др.]. – Москва : АСТ, 2025. – 255 с. – (Большой путеводитель по городам и времени). – 12+. – Текст : непосредственный.',
-  c:{b1:'#146b5f',b2:'#0a352e',ac:'#ffe29a'}},
- {a:'Тропинина Е. А.', ca:'Е. А. Тропинина', t:'Золотая книга России', s:'', pub:'АСТ', city:'Москва', y:2024, p:207, ser:'История России в цвете', age:'12+',
-  rec:'Тропинина, Е. А. Золотая книга России / Евгения Александровна Тропинина. – Москва : АСТ, 2024. – 207 с. – (История России в цвете). – 12+. – Текст : непосредственный.',
-  c:{b1:'#6b1f2a',b2:'#33090f',ac:'#e6b31e'}}
-]},
-{
- id:'garden', num:'VI', title:'От мечты к урожаю: книги о саде и огороде ждут в библиотеке', emoji:'🌿',
- accent:'#6cbf4d', motif:'sprout',
- lead:'🌿 Центральная городская библиотека радует садоводов и огородников! Практические справочники, подарочные издания и увлекательные истории о плодах и овощах: здесь найдётся что-то и для новичка, и для опытного дачника. 🍂✨',
- books:[
- {a:'Говорова Г. Ф.', ca:'Г. Ф. и Д. Н. Говоровы', t:'Выращиваем садовую землянику', s:'настольный справочник дачника', pub:'АСТ · Кладезь', city:'Москва', y:2025, p:190, ser:'Советы опытного дачника', age:'12+',
-  rec:'Говорова, Г. Ф. Выращиваем садовую землянику : настольный справочник дачника / Г. Ф. Говорова, Д. Н. Говоров. – Москва : АСТ : Кладезь, 2025. – 190 с. – (Советы опытного дачника). – 12+. – Текст : непосредственный.',
-  c:{b1:'#2f5d2f',b2:'#163016',ac:'#ff5a5a'}},
- {a:'Ергенов Е. В.', ca:'Е. В. Ергенов', t:'Сад тысячи возможностей', s:'как благоустроить и озеленить участок', pub:'Эксмо', city:'Москва', y:2024, p:188, ser:'Подарочные издания. Энциклопедии цветовода, дачника', age:'12+',
-  rec:'Ергенов, Е. В. Сад тысячи возможностей : как благоустроить и озеленить участок / Евгений Владимирович Ергенов. – Москва : Эксмо, 2024. – 188 с. – (Подарочные издания. Энциклопедии цветовода, дачника). – 12+. – Текст : непосредственный.',
-  c:{b1:'#1f4f3a',b2:'#0c2419',ac:'#a7d948'}},
- {a:'Золотницкий Н. Ф.', ca:'Н. Ф. Золотницкий', t:'Русский сад и огород', s:'занимательная история плодов и овощей', pub:'Просвещение-Союз', city:'Москва', y:2022, p:208, ser:'Коллекция', age:'16+',
-  rec:'Золотницкий, Н. Ф. Русский сад и огород. Занимательная история плодов и овощей / Николай Золотницкий ; ред.-сост. В. В. Кузьмин. – Москва : Просвещение-Союз : Просвещение, 2022. – 208 с. – (Коллекция). – Текст : непосредственный.',
-  c:{b1:'#5a3f1f',b2:'#2a1c0b',ac:'#e0c060'}},
- {a:'Кузнецова Е. А.', ca:'Екатерина Кузнецова', t:'Рассадоводство', s:'первые шаги к здоровому урожаю', pub:'Кладезь · АСТ', city:'Москва', y:2024, p:158, ser:'Всё растёт с Екатериной Кузнецовой. SpottyKIT', age:'12+',
-  rec:'Кузнецова, Е. А. Рассадоводство. Первые шаги к здоровому урожаю / Екатерина Александровна Кузнецова. – Москва : Кладезь : АСТ, 2024. – 158 c. – (Всё растёт с Екатериной Кузнецовой. SpottyKIT). – 12+. – Текст : непосредственный.',
-  c:{b1:'#35602e',b2:'#183012',ac:'#b8e04a'}},
- {a:'Кузнецова Е. А.', ca:'Екатерина Кузнецова', t:'Огород на подоконнике', s:'идеальный урожай не выходя из дома', pub:'Кладезь · АСТ', city:'Москва', y:2024, p:158, ser:'SpottyKIT', age:'12+',
-  rec:'Кузнецова, Е. А. Огород на подоконнике. Идеальный урожай не выходя из дома / Екатерина Александровна Кузнецова. – Москва : Кладезь : АСТ, 2024. – 158 c. – (SpottyKIT). – 12+. – Текст : непосредственный.',
-  c:{b1:'#2e6b4f',b2:'#153527',ac:'#ffd166'}},
- {a:'Распопов Г. Ф.', ca:'Г. Ф. Распопов', t:'Как вырастить экопродукты', s:'всё о здоровом питании от рождения до 100 лет', pub:'Эксмо', city:'Москва', y:2020, p:287, ser:'Подарочные издания. Лучшие агрономы России', age:'12+',
-  rec:'Распопов, Г. Ф. Как вырастить экопродукты : всё о здоровом питании от рождения до 100 лет / Геннадий Федорович Распопов. – Москва : Эксмо, 2020. – 287 с. – (Подарочные издания. Лучшие агрономы России). – 12+. – Текст : непосредственный.',
-  c:{b1:'#4f6b1f',b2:'#26340c',ac:'#fff2b0'}}
-]},
-{
- id:'kuznetsk', num:'VII', title:'Кузнецкий край в стихах и прозе', emoji:'⭐',
- accent:'#c97b3d', motif:'taiga',
- lead:'Художественная литература родного края сохраняет живую связь с местом, где ты родился и вырос. Поэты и писатели-земляки воспевают природу земли Кузнецкой, историю, традиции и людей, размышляют о связи поколений и любви к родной земле.',
- books:[
- {a:'Антчак Е. И.', ca:'Екатерина Антчак', t:'Мне хотелось быть настоящей', s:'стихи', pub:'АУРАИНФО', city:'Санкт-Петербург', y:2026, p:59, ser:null, age:'12+',
-  rec:'Антчак, Е. И. Мне хотелось быть настоящей : стихи / Екатерина Ивановна Антчак ; [ред. М. В. Амфилохиева ; рис. Т. А. Лапшиной]. – Санкт-Петербург : АУРАИНФО & ГРУППА МИД, 2026. – 59 с. – 12+. – Текст : непосредственный.',
-  c:{b1:'#4a2545',b2:'#210f1f',ac:'#f0a6ca'}},
- {a:'Донбай С. Л.', ca:'Сергей Донбай', t:'Соборник', s:'стихотворения', pub:'Вече', city:'Москва', y:2025, p:416, ser:null, age:'12+',
-  rec:'Донбай, С. Л. Соборник : стихотворения / Сергей Лаврентьевич Донбай ; [худож. Е. С. Донбай]. – Москва : Вече, 2025. – 416 с. – 12+. – Текст : непосредственный.',
-  c:{b1:'#6b1f1f',b2:'#330a0a',ac:'#e6c37a'}},
- {a:'Дорофеев В.', ca:'Вит Дорофеев', t:'Родина-дочь', s:'фронтовая поэтическая повесть', pub:'б. и.', city:'Кемерово', y:2024, p:215, ser:null, age:'12+',
-  rec:'Дорофеев, В. Родина-дочь : фронтовая поэтическая повесть / Вит Дорофеев ; [ил. М. Циколиной]. – Кемерово ; Донбасс ; Курск : [б. и.], 2024. – 215 с. – 12+. – Текст : непосредственный.',
-  c:{b1:'#1f3a5c',b2:'#0c1b2e',ac:'#ff5a5a'}},
- {a:'Колач Т. В.', ca:'Татьяна Колач', t:'В этом мире есть я', s:'стихи', pub:'Вектор-Принт', city:'Кемерово', y:2022, p:158, ser:null, age:'16+',
-  rec:'Колач, Т. В. В этом мире есть я : стихи / Татьяна Владимировна Колач. – Кемерово : [Вектор-Принт], 2022. – 158 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#23404a',b2:'#0e1f24',ac:'#8fd3e8'}},
- {a:'Курдакова В. С.', ca:'Валентина Курдакова', t:'Ак-Чарык. Рассвет', s:'стихотворения', pub:'б. и.', city:'Новокузнецк', y:2022, p:139, ser:null, age:'16+',
-  rec:'Курдакова, В. С. Ак-Чарык. Рассвет : стихотворения / Валентина Степановна Курдакова ; Администрация Таштагольского муниципального района. – Новокузнецк : [б. и.], 2022. – 139 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#3a2b5c',b2:'#181029',ac:'#ffd166'}},
- {a:'Фёдоров В. Д.', ca:'Василий Фёдоров', t:'Дивись тому, что ты живёшь', s:'сборник стихотворений', pub:'ГАУК ГНБК им. В. Д. Фёдорова', city:'Кемерово', y:2026, p:92, ser:null, age:'16+',
-  rec:'Фёдоров, В. Д. Дивись тому, что ты живёшь : [сборник стихотворений] / Василий Дмитриевич Фёдоров ; [сост., графика, дизайн-макет, верстка М. А. Ковезюк]. – Кемерово : ГАУК ГНБК им. В. Д. Фёдорова, 2026. – 92 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#1f4f4a',b2:'#0c2422',ac:'#e6f2a7'}}
-]},
-{
- id:'psych', num:'VIII', title:'Книги, которые стоит прочитать каждому', emoji:'🧠',
- accent:'#9b5de5', motif:'lotus',
- lead:'Психология помогает человеку в обретении уверенности, саморазвитии и понимании не только окружающих, но и себя самого. В подборке — книги об отношениях, личном росте, лечении душевных травм и даже об общении с теми, кто излучает только негатив.',
- books:[
- {a:'Грант А.', ca:'Адам Грант', t:'Скрытый потенциал', s:'наука достижения великих целей', pub:'МИФ', city:'Москва', y:2024, p:365, ser:'Идея, которая меняет жизнь', age:'16+',
-  rec:'Грант, А. Скрытый потенциал. Наука достижения великих целей / Адам Грант ; пер. с англ. П. Шевцова. – Москва : МИФ, 2024. – 365 с. – (Идея, которая меняет жизнь). – 16+. – Текст : непосредственный.',
-  c:{b1:'#0f4c5c',b2:'#062631',ac:'#ff7a5c'}},
- {a:'Краснова Г. А.', ca:'Гульнара Краснова', t:'Счастье по-русски', s:'кто мы такие и как жить припеваючи', pub:'БОМБОРА', city:'Москва', y:2025, p:219, ser:'В ресурсе. Книги, которые расширяют ваши возможности', age:'16+',
-  rec:'Краснова, Г. А. Счастье по-русски : кто мы такие и как жить припеваючи не только в праздники / Гульнара Амангельдиновна Краснова. – Москва : БОМБОРА : [Эксмо], [2025]. – 219 с. – (В ресурсе. Книги, которые расширяют ваши возможности). – 16+. – Текст : непосредственный.',
-  c:{b1:'#7a2f4f',b2:'#3a1126',ac:'#ffd166'}},
- {a:'Зробим А.', ca:'Анна Зробим', t:'Целительная сила безделья', s:'как отдыхать без угрызения совести', pub:'БОМБОРА · Эксмо', city:'Москва', y:2024, p:316, ser:null, age:'16+',
-  rec:'Зробим, А. Целительная сила безделья : как отдыхать без угрызения совести / Анна Зробим. – Москва : БОМБОРА : Эксмо, 2024. – 316 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#34495e',b2:'#161f2a',ac:'#e8f0f0'}},
- {a:'Пасрич Н.', ca:'Нил Пасрич', t:'Радость в мелочах', s:'найди повод для счастья в каждом дне', pub:'БОМБОРА · Эксмо', city:'Москва', y:2024, p:444, ser:null, age:'16+',
-  rec:'Пасрич, Н. Радость в мелочах : найди повод для счастья в каждом дне / Нил Пасрич ; [пер. с англ. Э. А. Ченцовой]. – Москва : БОМБОРА : [Эксмо], 2024. – 444 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#2e5f4f',b2:'#123026',ac:'#f4a259'}},
- {a:'Рыжов Б. Н.', ca:'Б. Н. Рыжов', t:'Четыре возраста человека', s:'системная психология', pub:'АСТ', city:'Москва', y:2024, p:430, ser:'Книга профессионала', age:'16+',
-  rec:'Рыжов, Б. Н. Четыре возраста человека. Системная психология / Борис Николаевич Рыжов. – Москва : АСТ, [2024]. – 430 с. – (Книга профессионала). – 16+. – Текст : непосредственный.',
-  c:{b1:'#5c3a2e',b2:'#2c1b14',ac:'#e6b31e'}},
- {a:'Чубаров В. В.', ca:'В. В. Чубаров', t:'Меня всё бесит!', s:'как преобразовать гнев в созидательную энергию', pub:'Альпина Паблишер', city:'Москва', y:2025, p:204, ser:null, age:'16+',
-  rec:'Чубаров, В. В. Меня всё бесит! : как преобразовать гнев в созидательную энергию / Владислав Валерьевич Чубаров. – Москва : Альпина Паблишер, 2025. – 204 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#b33a3a',b2:'#5c1717',ac:'#fff1e6'}}
-]},
-{
- id:'comics', num:'IX', title:'Комиксы для всей семьи', emoji:'💥',
- accent:'#ffd23f', motif:'bubble',
- lead:'Комикс — это формат подачи историй, сочетающий черты литературы и изобразительного искусства. Комиксы, представленные в фонде Центральной городской библиотеки, различаются и по литературному жанру, и по стилю рисования.',
- books:[
- {a:'Буше Женя', ca:'Женя Буше', t:'Правила выживания с детьми', s:'комикс', pub:'Малыш · АСТ', city:'Москва', y:2024, p:152, ser:'Дети vs родители: комиксы для всей семьи', age:'12+', light:1,
-  rec:'Буше, Женя. Правила выживания с детьми / Женя Буше. – Москва : Малыш : АСТ, 2024. – 152 с. – (Дети vs родители: комиксы для всей семьи). – 12+. – Текст : непосредственный.',
-  c:{b1:'#ffe14d',b2:'#f4c430',ac:'#d90429',ink:'#1c1c1c'}},
- {a:'Визель М. Я.', ca:'М. Я. Визель', t:'Пушкин-москвич', s:'исторический комикс', pub:'Детская литература', city:'Москва', y:2024, p:54, ser:'Исторический комикс', age:'12+',
-  rec:'Визель, М. Я. Пушкин-москвич / Михаил Яковлевич Визель ; худ. М. Взглядова. – Москва : Детская литература : Басмания. Музей Басманного района : ЭКО "Слобода", [2024]. – 54 с. – (Исторический комикс). – 12+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#b3121f',b2:'#5c080f',ac:'#ffd166'}},
- {a:'Суволь', ca:'Суволь', t:'Единственный конец злодейки-смерть', s:'манхва по новеллам Квон Геыль', pub:'Манн, Иванов и Фербер', city:'Москва', y:2023, p:null, ser:null, age:'16+',
-  rec:'Суволь. Единственный конец злодейки-смерть : манхва : по новеллам Квон Геыль / Суволь. – Москва : Манн, Иванов и Фербер, 2023. – (Единственный конец злодейки-смерть). – 16+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#1a1a2e',b2:'#0b0b14',ac:'#e94560'}},
- {a:'Федотов Е.', ca:'Евгений Федотов', t:'Кошки-мышки', s:'добрые истории', pub:'Детская литература', city:'Москва', y:2024, p:166, ser:'Комикс', age:'6+', light:1,
-  rec:'Федотов, Е. Кошки-мышки : добрые истории / Евгений Федотов. – Москва : Детская литература, [2024]. – 166 с. – (Комикс). – 6+. – Изображение. Текст : непосредственные.',
-  c:{b1:'#7db8e8',b2:'#4a90d9',ac:'#0d2140',ink:'#0d2140'}},
- {a:'Чад Д.', ca:'Джон Чад', t:'Вулканы', s:'научный комикс', pub:'Манн, Иванов и Фербер', city:'Москва', y:2024, p:128, ser:'Научный комикс', age:'12+',
-  rec:'Чад, Д. Вулканы / Джон Чад ; [перевод с английского Марии Скаф] ; иллюстрации Софи Голдштейн. – Москва : Манн, Иванов и Фербер, 2024. – 128 с. – (Научный комикс). – 12+. – Изображение (неподвижное) : непосредственное.',
-  c:{b1:'#5c1f12',b2:'#2b0c06',ac:'#ff6a13'}},
- {a:'Чхве Сольхи', ca:'Чхве Сольхи', t:'Зевс и боги Олимпа', s:'комиксы · мифы Древней Греции', pub:'Махаон', city:'Москва', y:2024, p:139, ser:'Мифы Древней Греции в комиксах', age:'6+',
-  rec:'Чхве С. Зевс и боги Олимпа : [комиксы] / Чхве Сольхи ; ил. Хан Хендон ; [пер. с кор. Д. Важничина]. – Москва : Махаон, [2024]. – 139 с. – (Мифы Древней Греции в комиксах). – 6+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#1f3f73',b2:'#0d1c33',ac:'#ffe066'}}
-]},
-{
- id:'russkiy', num:'X', title:'Русский язык от А до Я', emoji:'🔤',
- accent:'#e05a47', motif:'letter',
- lead:'Русский язык — один из наиболее распространённых языков планеты, крупнейший язык Европы. В книжных новинках собраны интересные факты о языке, которые помогут лучше понять его историю, правила от азов до тонкостей. Давайте вместе погрузимся в этот удивительный мир…',
- books:[
- {a:'Волков С.', ca:'Сергей Волков', t:'Русский язык', s:'энциклопедия для школьников', pub:'Грамота · АСТ-ПРЕСС ШКОЛА', city:'Москва', y:2024, p:380, ser:'Популярная лингвистика', age:'12+',
-  rec:'Волков, С. Русский язык : энциклопедия для школьников / Сергей Волков. – Москва : Грамота : [АСТ-ПРЕСС ШКОЛА], [2024]. – 380 с. – (Популярная лингвистика). – 12+. – Текст : непосредственный.',
-  c:{b1:'#7a1f1f',b2:'#3a0c0c',ac:'#f5e6c8'}},
- {a:'Дроздова О.', ca:'Олеся Дроздова', t:'Беречь речь', s:'забытая история русских слов и выражений', pub:'АСТ', city:'Москва', y:2024, p:317, ser:'Говорим по-русски', age:'12+',
-  rec:'Дроздова, О. Беречь речь : [забытая история русских слов и выражений] / Олеся Дроздова. – Москва : АСТ, 2024. – 317 с. – (Говорим по-русски). – 12+. – Текст : непосредственный.',
-  c:{b1:'#1f4f7a',b2:'#0c273f',ac:'#ffd166'}},
- {a:'', ca:'Самоучитель', t:'Осознанный русский', s:'101 вопрос, чтобы понять язык и себя', pub:'АСТ', city:'Москва', y:2024, p:101, ser:'Осознанное обучение', age:'12+',
-  rec:'Осознанный русский : 101 вопрос, чтобы понять язык и себя : вдумчивый самоучитель / [сост. Н. П. Иордани]. – Москва : АСТ, [2024]. – 101 с. – (Осознанное обучение). – 12+. – Текст : непосредственный.',
-  c:{b1:'#2e2e4a',b2:'#141426',ac:'#9fd3ff'}},
- {a:'Первушина Е. В.', ca:'Е. В. Первушина', t:'Галоши против мокроступов', s:'о русских и нерусских словах в нашей речи', pub:'Бомбора · Эксмо', city:'Москва', y:2025, p:282, ser:'Русский без ошибок', age:'12+',
-  rec:'Первушина, Е. В. Галоши против мокроступов : о русских и нерусских словах в нашей речи / Елена Владимировна Первушина. – Москва : Бомбора : [Эксмо], 2025. – 282 с. – (Русский без ошибок). – 12+. – Текст : непосредственный.',
-  c:{b1:'#0f5c4c',b2:'#062e26',ac:'#f7f3e8'}},
- {a:'Сазонова И. К.', ca:'И. К. Сазонова', t:'Орфографический словарь русского языка', s:'5–11 классы', pub:'Грамота · АСТ-ПРЕСС ШКОЛА', city:'Москва', y:2023, p:315, ser:'Настольные словари школьника', age:'12+',
-  rec:'Сазонова, И. К. Орфографический словарь русского языка : 5-11 классы / Инна Кузьминична Сазонова. – Москва : Грамота : [АСТ-ПРЕСС ШКОЛА], [2023]. – 315 с. – (Настольные словари школьника). – 12+. – Текст : непосредственный.',
-  c:{b1:'#4a3a5c',b2:'#241c2e',ac:'#ffe08a'}},
- {a:'Сундаков В. В.', ca:'Виталий Сундаков', t:'Тайны русского языка', s:'конспект лекций Русской Школы Русского языка', pub:'АСТ', city:'Москва', y:2024, p:573, ser:'Академия Виталия Сундакова', age:'12+',
-  rec:'Сундаков, В. В. Тайны русского языка : конспект лекций Русской Школы Русского языка / Виталий Владимирович Сундаков. – Москва : АСТ, 2024. – 573 с. – (Академия Виталия Сундакова). – 12+. – Текст : непосредственный.',
-  c:{b1:'#5c4a12',b2:'#2e2406',ac:'#f5e6c8'}}
-]},
-{
- id:'cooking', num:'XI', title:'Кулинарные рецепты для будней и праздников', emoji:'🍲',
- accent:'#e07a2f', motif:'hat',
- lead:'Кулинария — это не просто процесс приготовления пищи, это настоящая форма искусства, в которой сочетаются традиции, техника и креативность. Новые кулинарные книги библиотеки помогут освоить новые знания и развить навыки, которые изменят ваше отношение к питанию навсегда.',
- books:[
- {a:'', ca:'Составитель М. Земцова', t:'Ангела вам за трапезой', s:'кулинарные рецепты для будней, постов и праздников', pub:'Отчий дом', city:'Москва', y:2015, p:275, ser:null, age:'16+',
-  rec:'Ангела вам за трапезой : кулинарные рецепты для будней, постов и праздников. Твой первый Великий пост / [сост. М. Земцова]. – Москва : Отчий дом, 2015. – 275 с. – 16+. – Текст : непосредственный.',
-  c:{b1:'#5c4a2a',b2:'#2e2414',ac:'#e6c37a'}},
- {a:'Белькович А.', ca:'Александр Белькович', t:'Просто кухня', s:'8 сезон', pub:'Эксмо · Хлеб*соль', city:'Москва', y:2024, p:95, ser:'Кулинарное открытие', age:'16+',
-  rec:'Белькович, А. Просто кухня с Александром Бельковичем : 8 сезон / Александр Белькович. – Москва : [Эксмо] : Хлеб*соль, 2024. – 95 с. – (Кулинарное открытие). – 16+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#b3202f',b2:'#5c0f18',ac:'#f5f0e6'}},
- {a:'Евдокимова Ю. В.', ca:'Ю. В. Евдокимова', t:'Потаённая Россия. От блинов до ухи', s:'путешествие за рецептами и тайнами старых городов', pub:'Эксмо', city:'Москва', y:2024, p:384, ser:'Еда, города, истории. Книги со вкусом путешествий', age:'16+',
-  rec:'Евдокимова, Ю. В. Потаённая Россия. От блинов до ухи : путешествие за рецептами и тайнами старых городов / Юлия Владиславовна Евдокимова. – Москва : Эксмо, 2024. – 384 с. – (Еда, города, истории. Книги со вкусом путешествий). – 16+. – Разные виды содержания : непосредственные.',
-  c:{b1:'#2e4a3a',b2:'#152620',ac:'#e6b31e'}},
- {a:'Евдокимова Ю. В.', ca:'Ю. В. Евдокимова', t:'Странствия по рецептам мира', s:'быстро, просто и вкусно! Давайте не париться', pub:'Хлеб*соль · Эксмо', city:'Москва', y:2024, p:270, ser:'Еда, города, истории. Книги со вкусом путешествий', age:'16+',
-  rec:'Евдокимова, Ю. В. Странствия по рецептам мира : сделаем всё быстро, просто и вкусно! Давайте не париться / Юлия Владиславовна Евдокимова ; [фото Ю. Евдокимовой, А. Евдокимова]. – Москва : ХЛЕБ*СОЛЬ : [Эксмо], 2024. – 270 с. – (Еда, города, истории. Книги со вкусом путешествий). – 16+. – Текст : непосредственный.',
-  c:{b1:'#1f5c6b',b2:'#0c2e35',ac:'#ff9f45'}},
- {a:'Обложко С. М.', ca:'С. М. Обложко', t:'Готовим полезное вкусно', s:'70 лучших рецептов для правильного питания', pub:'БОМБОРА · Эксмо', city:'Москва', y:2025, p:173, ser:null, age:'12+',
-  rec:'Обложко, С. М. Готовим полезное вкусно : десерты, закуски, супы, салаты, горячее, хлеб, соусы : [70 лучших рецептов для правильного питания] / Сергей Михайлович Обложко. – Москва : БОМБОРА : [Эксмо], 2025. – 173 с. – 12+. – Текст. Изображение : непосредственные.',
-  c:{b1:'#3a5c2e',b2:'#1c2e14',ac:'#d9e8a7'}},
- {a:'Поскрёбышева Г. И.', ca:'Г. И. Поскрёбышева', t:'Энциклопедия здоровых блюд', s:'', pub:'Эксмо', city:'Москва', y:2019, p:221, ser:'Поскрёбышева. Энциклопедия домашней кухни', age:'16+',
-  rec:'Поскрёбышева, Г. И. Энциклопедия здоровых блюд / Галина Ивановна Поскрёбышева ; рисунки М. Шестакова. – Москва : Эксмо, 2019. – 221 с. – (Поскрёбышева. Энциклопедия домашней кухни). – 16+. – Текст : непосредственный.',
-  c:{b1:'#6b2f1f',b2:'#35150c',ac:'#ffd166'}}
-]},
-{
- id:'heroes', num:'XII', title:'Покорившие мир', emoji:'🏛️',
- accent:'#d4af37', motif:'star',
- lead:'«Покорившие мир» — биографическая книжная серия, в которую собраны истории о выдающихся личностях из мира культуры, искусства, науки, спорта и политики, чьи достижения и личность оказали значительное влияние на ход истории.',
- books:[
- {a:'Бенуа С.', ca:'Софья Бенуа', t:'Дмитрий Хворостовский', s:'принц мировой оперы', pub:'Родина', city:'Москва', y:2023, p:222, ser:'Покорившие мир', age:'16+',
-  rec:'Бенуа, С. Дмитрий Хворостовский. Принц мировой оперы / Софья Бенуа. – Москва : Родина, 2023. – 222 с. – (Покорившие мир). – 16+. – Текст : непосредственный.',
-  c:{b1:'#101828',b2:'#050a14',ac:'#d4af37'}},
- {a:'Демидов А.', ca:'Александр Демидов', t:'Большой театр под звездой Григоровича', s:'', pub:'Родина', city:'Москва', y:2024, p:194, ser:'Покорившие мир', age:'16+',
-  rec:'Демидов, А. Большой театр под звездой Григоровича / Александр Демидов. – Москва : Родина, 2024. – 194 с. – (Покорившие мир). – 16+. – Текст : непосредственный.',
-  c:{b1:'#4a0f14',b2:'#240609',ac:'#d4af37'}},
- {a:'Скороходов Г. А.', ca:'Г. А. Скороходов', t:'Фаина Раневская', s:'Фуфа Великолепная, или с юмором по жизни', pub:'Родина', city:'Москва', y:2023, p:286, ser:'Покорившие мир', age:'12+',
-  rec:'Скороходов, Г. А. Фаина Раневская. Фуфа Великолепная или с юмором по жизни / Глеб Анатольевич Скороходов. – Москва : Родина, 2023. – 286 с. – 12+ (в т/н). – (Покорившие мир). – Текст : непосредственный.',
-  c:{b1:'#2a2a2a',b2:'#0d0d0d',ac:'#e8e8e8'}},
- {a:'Смоктуновский И. М.', ca:'И. М. Смоктуновский', t:'Быть!', s:'о жизни солдата и актёра', pub:'Родина', city:'Москва', y:2024, p:397, ser:'Покорившие мир', age:'16+',
-  rec:'Смоктуновский, И. М. Быть! О жизни солдата и актера / Иннокентий Михайлович Смоктуновский. – Москва : Родина, 2024. – 397 с. – (Покорившие мир). – 16+. – Текст : непосредственный.',
-  c:{b1:'#142033',b2:'#080e18',ac:'#c9d6e8'}},
- {a:'Тендора Н. Я.', ca:'Н. Я. Тендора', t:'Вячеслав Тихонов', s:'князь из Павловского Посада', pub:'Родина', city:'Москва', y:2023, p:316, ser:'Покорившие мир', age:'16+',
-  rec:'Тендора, Н. Я. Вячеслав Тихонов. Князь из Павловского Посада / Наталья Ярославовна Тендора. – Москва : Родина, 2023. – 316 с. – (Покорившие мир). – 16+. – Текст : непосредственный.',
-  c:{b1:'#2a2010',b2:'#15100a',ac:'#e6c37a'}},
- {a:'Тростин Е.', ca:'авт.-сост. Е. Тростин', t:'Чайковский', s:'истина русского гения', pub:'Родина', city:'Москва', y:2024, p:235, ser:'Покорившие мир', age:'16+',
-  rec:'Чайковский. Истина русского гения / авт.-сост. Е. Тростин. – Москва : Родина, 2024. – 235 с. – (Покорившие мир). – 16+. – Текст : непосредственный.',
-  c:{b1:'#201433',b2:'#0e0918',ac:'#b9a7ff'}}
-]}
-];
-
-/* ===== ВЕКТОРНЫЕ МОТИВЫ ДЛЯ ОБЛОЖЕК ===== */
-const MOTIFS={
- lens:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="26" cy="26" r="14"/><line x1="36" y1="36" x2="54" y2="54"/></svg>`,
- burst:`<svg viewBox="0 0 64 64" fill="currentColor"><path d="M32 2l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/><circle cx="50" cy="12" r="3"/></svg>`,
- quill:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 56c8-2 20-8 30-20S58 10 58 6c-8 2-26 6-38 18S10 46 10 56z"/><path d="M16 50l18-18"/></svg>`,
- heart:`<svg viewBox="0 0 64 64" fill="currentColor"><path d="M32 56S8 40 8 23a12.5 12.5 0 0 1 24-5 12.5 12.5 0 0 1 24 5C56 40 32 56 32 56z"/></svg>`,
- mountains:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="46" cy="16" r="7"/><path d="M4 54l18-26 10 14 8-12 20 24z"/></svg>`,
- sprout:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M32 58V30"/><path d="M32 34C32 22 24 16 12 16c0 12 8 18 20 18z"/><path d="M32 30c0-10 7-15 17-15 0 10-7 15-17 15z"/></svg>`,
- taiga:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M24 58l10-16 10 16zM28 44l6-14 6 14"/><circle cx="48" cy="14" r="6"/></svg>`,
- lotus:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M32 56c-13 0-22-8-22-19 9 0 15 5 17 12-2-13 0-24 5-32 5 8 7 19 5 32 2-7 8-12 17-12 0 11-9 19-22 19z"/></svg>`,
- bubble:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 10h48v30H28l-12 10V40H8z"/><line x1="18" y1="22" x2="46" y2="22"/><line x1="18" y1="31" x2="38" y2="31"/></svg>`,
- letter:`<svg viewBox="0 0 64 64"><text x="32" y="50" text-anchor="middle" font-size="50" font-family="Georgia,serif" fill="currentColor">Я</text></svg>`,
- hat:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 36c-6 0-10-4-10-10 0-5 4-9 9-9 1-7 7-11 15-11s14 4 15 11c5 0 9 4 9 9 0 6-4 10-10 10z"/><path d="M18 36h28v16H18z"/><line x1="26" y1="40" x2="26" y2="48"/><line x1="38" y1="40" x2="38" y2="48"/></svg>`,
- star:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M32 8l7 16 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z"/></svg>`
-};
-
-/* ===== РЕНДЕР ===== */
-const main=document.getElementById('exhibition');
-const navBox=document.getElementById('nav');
-let total=0;
-
-SECTIONS.forEach((s,si)=>{
-  total+=s.books.length;
-
-  const chip=document.createElement('a');
-  chip.className='chip';chip.href='#'+s.id;chip.textContent=s.emoji+' '+s.title.split(':')[0];
-  navBox.appendChild(chip);
-
-  const sec=document.createElement('section');
-  sec.className='shelf';sec.id=s.id;sec.style.setProperty('--sec-accent',s.accent);
-  sec.innerHTML=`<div class="sec-head reveal">
-      <div class="sec-title-row">
-        <span class="sec-num">Раздел ${s.num}</span>
-        <h2 class="sec-title">${s.emoji} ${s.title}</h2>
-        <span class="sec-count">${s.books.length} книг</span>
-      </div>
-      <p class="sec-lead">${s.lead}</p>
-    </div>
-    <div class="grid"></div>`;
-  const grid=sec.querySelector('.grid');
-
-  s.books.forEach((b,bi)=>{
-    const card=document.createElement('article');
-    card.className='book-card reveal';
-    card.dataset.search=(b.a+' '+b.t+' '+(b.ser||'')+' '+s.title).toLowerCase();
-    const cover = b.img
-      ? `<span class="age">${b.age}</span><img src="${b.img}" alt="Обложка: ${b.t}">`
-      : `<span class="age">${b.age}</span>
-         <div class="motif">${MOTIFS[s.motif]}</div>
-         <div class="c-author">${b.ca}</div>
-         <div class="c-title"><span>${b.t}</span>${b.s?`<span class="c-genre">${b.s}</span>`:''}</div>
-         <div class="c-rule"></div>
-         ${b.ser?`<div class="c-series">${b.ser}</div>`:''}
-         <div class="c-bottom"><span>${b.pub}</span><span>${b.y}</span></div>`;
-    card.innerHTML=`
-      <div class="cover" style="--b1:${b.c.b1};--b2:${b.c.b2};--accent:${b.c.ac};--ink:${b.c.ink||'#f5f2e8'}">${cover}</div>
-      <div class="card-info">
-        <div class="ci-author">${b.a||s.title.split(':')[0]}</div>
-        <div class="ci-title">${b.t}</div>
-        <div class="ci-meta">${b.city} · ${b.pub} · ${b.y}${b.p?' · '+b.p+' с.':''}</div>
-        <button class="more">📖 Подробнее</button>
-      </div>`;
-    card.addEventListener('click',()=>openModal(b));
-    grid.appendChild(card);
-  });
-  main.appendChild(sec);
-});
-document.getElementById('cntB').textContent=total;
-document.getElementById('found').textContent=total;
-
-/* ===== МОДАЛЬНОЕ ОКНО ===== */
-const ov=document.getElementById('ov'),modal=document.getElementById('modal');
-function openModal(b){
-  modal.innerHTML=`<button class="m-close" onclick="closeModal()" aria-label="Закрыть">✕</button>
-    <div>${coverHTML(b)}</div>
-    <div>
-      <div class="m-title">${b.t}</div>
-      <div class="m-author">${b.a||'Сборник'}</div>
-      <div class="badges">
-        <span class="badge green">📍 ${b.city}</span>
-        <span class="badge">🏷️ ${b.pub}, ${b.y}</span>
-        ${b.p?`<span class="badge">📄 ${b.p} с.</span>`:''}
-        <span class="badge gold">🔞 ${b.age}</span>
-        ${b.ser?`<span class="badge">📚 ${b.ser}</span>`:''}
-      </div>
-      <div class="record"><h3>Библиографическое описание</h3>${b.rec}</div>
-    </div>`;
-  ov.classList.add('open');document.body.style.overflow='hidden';
-}
-function coverHTML(b){
-  return `<div class="cover" style="--b1:${b.c.b1};--b2:${b.c.b2};--accent:${b.c.ac};--ink:${b.c.ink||'#f5f2e8'}">
-    <span class="age">${b.age}</span><div class="motif">${MOTIFS[findSection(b).motif]}</div>
-    <div class="c-author">${b.ca}</div>
-    <div class="c-title"><span>${b.t}</span>${b.s?`<span class="c-genre">${b.s}</span>`:''}</div>
-    <div class="c-rule"></div>
-    ${b.ser?`<div class="c-series">${b.ser}</div>`:''}
-    <div class="c-bottom"><span>${b.pub}</span><span>${b.y}</span></div></div>`;
-}
-function findSection(b){return SECTIONS.find(s=>s.books.includes(b))}
-function closeModal(){ov.classList.remove('open');document.body.style.overflow=''}
-ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-
-/* ===== ПОИСК ===== */
-const q=document.getElementById('q'),empty=document.getElementById('empty');
-q.addEventListener('input',doSearch);
-function doSearch(){
-  const v=q.value.trim().toLowerCase();let n=0;
-  document.querySelectorAll('.book-card').forEach(c=>{
-    const ok=!v||c.dataset.search.includes(v);
-    c.classList.toggle('hidden',!ok);if(ok)n++;
-  });
-  document.querySelectorAll('section.shelf').forEach(s=>{
-    s.classList.toggle('hidden',!s.querySelector('.book-card:not(.hidden)'));
-  });
-  document.getElementById('found').textContent=n;
-  empty.style.display=n?'none':'block';
-}
-
-/* ===== ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ + КНОПКА НАВЕРХ ===== */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.1});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-const topBtn=document.getElementById('toTop');
-window.addEventListener('scroll',()=>topBtn.classList.toggle('show',scrollY>600));
-topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
-</script>
-</body>
-</html>
+            <!-- Путешествия -->
+            <section id="travel" class="book-section">
+                <div class="section-header">
+                    <h2 class="section-title">🗺️ Открой Россию заново: путеводители, которые вдохновляют на путешествия!</h2>
+                    <p class="section-description">
+                        Россия — это бескрайние просторы, удивительные города и места, от которых захватывает дух. 
+                        Даже если прямо сейчас нет возможности отправиться в дорогу, можно путешествовать, не выходя из дома — 
+                        вместе с книгами из нашей подборки. Эти издания — не просто путеводители: в них — атмосфера мест, 
+                        живые истории и подсказки, которые помогут увидеть знакомые уголки страны по-новому. 
+                        Листая страницы, вы пройдёте по улочкам старинных городов, полюбуетесь живописными пейзажами 
+                        и откроете для себя неожиданные маршруты.
+                    </p>
+                </div>
+                <div class="books-grid">
+                    <div class="book-card">
+                        <div class="book-number">1</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Крым. Самые красивые места</h3>
+                            <p class="book-author">Головина, Т. П.</p>
+                            <p class="book-details">Москва : АСТ, [2023]. – 159 с. – (Большой путеводитель по городам и времени). – 16+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">2</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Суздаль : 1000-летнее путешествие</h3>
+                            <p class="book-author">Зеленский, Р. Д.</p>
+                            <p class="book-details">Москва : АСТ, 2024. – 111 с. – (Большой путеводитель по городам и времени).</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">3</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Невероятный Петербург. Самые красивые места северной столицы и окрестностей</h3>
+                            <p class="book-author">Автор текста Н. И. Якубова</p>
+                            <p class="book-details">Москва : [Эксмо] : Бомбора, 2024. – 143 с. – (Подарочные издания. Туризм) (Путешествия по России). – 6+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">4</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Золотое кольцо России : путешествие по городам и окрестностям</h3>
+                            <p class="book-author">Овчинникова, Н.</p>
+                            <p class="book-details">Москва : АСТ, 2023. – 159 с. – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">5</div>
+                        <div class="book-content">
+                            <h3 class="book-title">100 лучших мест России</h3>
+                            <p class="book-author">Ред. О. В. Климова, Л. В. Ковальчук и др.</p>
+                            <p class="book-details">Москва : АСТ, 2025. – 255 с. – (Большой путеводитель по городам и времени). – 12+.</p>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-number">6</div>
+                        <div class="book-content">
+                            <h3 class="book-title">Золотая книга России</h3>
+                            <p class="book-author">Тропинина, Е. А.</p>
+                            <p class="bo
